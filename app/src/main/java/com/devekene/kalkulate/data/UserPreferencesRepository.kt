@@ -22,6 +22,7 @@ data class UserPreferences(
   val decimalPrecision: Int = 10,
   val hapticEnabled: Boolean = true,
   val memoryValue: Double = 0.0,
+  val notificationsEnabled: Boolean = true,
 )
 
 class UserPreferencesRepository(private val context: Context) {
@@ -32,6 +33,7 @@ class UserPreferencesRepository(private val context: Context) {
     val DECIMAL_PRECISION = intPreferencesKey("decimal_precision")
     val HAPTIC_ENABLED = booleanPreferencesKey("haptic_enabled")
     val MEMORY_VALUE = doublePreferencesKey("memory_value")
+    val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
   }
 
   val preferencesStream: Flow<UserPreferences> =
@@ -45,6 +47,7 @@ class UserPreferencesRepository(private val context: Context) {
         decimalPrecision = (prefs[Keys.DECIMAL_PRECISION] ?: 10).coerceIn(2, 12),
         hapticEnabled = prefs[Keys.HAPTIC_ENABLED] ?: true,
         memoryValue = prefs[Keys.MEMORY_VALUE] ?: 0.0,
+        notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: true,
       )
     }
 
@@ -66,5 +69,9 @@ class UserPreferencesRepository(private val context: Context) {
 
   suspend fun setMemoryValue(value: Double) {
     context.kalkulateDataStore.edit { it[Keys.MEMORY_VALUE] = value }
+  }
+
+  suspend fun setNotificationsEnabled(enabled: Boolean) {
+    context.kalkulateDataStore.edit { it[Keys.NOTIFICATIONS_ENABLED] = enabled }
   }
 }

@@ -22,12 +22,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.sharp.ArrowBack
 import androidx.compose.material.icons.automirrored.sharp.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.sharp.OpenInNew
+import androidx.compose.material.icons.sharp.BarChart
+import androidx.compose.material.icons.sharp.Biotech
 import androidx.compose.material.icons.sharp.Code
 import androidx.compose.material.icons.sharp.DeleteSweep
+import androidx.compose.material.icons.sharp.Functions
 import androidx.compose.material.icons.sharp.GridOn
+import androidx.compose.material.icons.sharp.GridView
 import androidx.compose.material.icons.sharp.Groups
 import androidx.compose.material.icons.sharp.Info
 import androidx.compose.material.icons.sharp.Language
+import androidx.compose.material.icons.sharp.Memory
+import androidx.compose.material.icons.sharp.NotificationsActive
 import androidx.compose.material.icons.sharp.Person
 import androidx.compose.material.icons.sharp.Science
 import androidx.compose.material.icons.sharp.Settings
@@ -72,9 +78,14 @@ import com.devekene.kalkulate.ui.theme.JetBrainsMonoFontFamily
 import kotlin.math.roundToInt
 
 enum class MenuDestination(val title: String) {
-  DISPLAY_PRECISION("Display & Precision"),
+  CALCULUS_EQUATIONS("Calculus & Equations"),
+  MATRIX_VECTOR("Matrix, Vector & Complex"),
+  STATISTICS_PROBABILITY("Statistics & Probability"),
+  CHEMISTRY_LAB("Chemistry Lab"),
+  BASE_N_PROGRAMMER("Base-N & Bitwise"),
   SCIENCE_CONSTANTS("Science Constants"),
   PERIODIC_TABLE("Periodic Table"),
+  DISPLAY_PRECISION("Display & Precision"),
   ABOUT_DEVELOPER("About Developer"),
   SETTINGS("Settings"),
   COMMUNITY("Join our Community"),
@@ -102,22 +113,70 @@ fun MenuModalSheet(
         color = MaterialTheme.colorScheme.onSurface,
       )
       Text(
-        text = "Choose a section to configure or explore",
+        text = "Scientific labs, reference libraries & preferences",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Spacer(modifier = Modifier.height(2.dp))
 
+      MenuSectionLabel("Scientific Labs")
+
       MenuActionTile(
-        title = "Display and Precision",
-        subtitle = "Default angle unit, decimal digits & haptics",
-        icon = Icons.Sharp.Tune,
-        testTag = "menu_item_display_precision",
+        title = "Calculus & Equations",
+        subtitle = "Derivatives, integrals, roots, polynomial & linear solvers, fractions",
+        icon = Icons.Sharp.Functions,
+        testTag = "menu_item_calculus_equations",
         onClick = {
           onDismiss()
-          onNavigate(MenuDestination.DISPLAY_PRECISION)
+          onNavigate(MenuDestination.CALCULUS_EQUATIONS)
         },
       )
+
+      MenuActionTile(
+        title = "Matrix, Vector & Complex",
+        subtitle = "2×2 & 3×3 matrices, 3D vectors, projectile motion & AC phasors",
+        icon = Icons.Sharp.GridView,
+        testTag = "menu_item_matrix_vector",
+        onClick = {
+          onDismiss()
+          onNavigate(MenuDestination.MATRIX_VECTOR)
+        },
+      )
+
+      MenuActionTile(
+        title = "Statistics & Probability",
+        subtitle = "Descriptive stats, histograms, distributions, Z-tests & regression",
+        icon = Icons.Sharp.BarChart,
+        testTag = "menu_item_statistics_probability",
+        onClick = {
+          onDismiss()
+          onNavigate(MenuDestination.STATISTICS_PROBABILITY)
+        },
+      )
+
+      MenuActionTile(
+        title = "Chemistry Lab",
+        subtitle = "Molar mass, dilution, ideal gas law, pH, half-life & Gibbs energy",
+        icon = Icons.Sharp.Biotech,
+        testTag = "menu_item_chemistry_lab",
+        onClick = {
+          onDismiss()
+          onNavigate(MenuDestination.CHEMISTRY_LAB)
+        },
+      )
+
+      MenuActionTile(
+        title = "Base-N & Bitwise",
+        subtitle = "DEC/HEX/OCT/BIN converter, 64-bit logic gates & SI eng notation",
+        icon = Icons.Sharp.Memory,
+        testTag = "menu_item_base_n_programmer",
+        onClick = {
+          onDismiss()
+          onNavigate(MenuDestination.BASE_N_PROGRAMMER)
+        },
+      )
+
+      MenuSectionLabel("Reference Tools")
 
       MenuActionTile(
         title = "Science Constants",
@@ -141,6 +200,30 @@ fun MenuModalSheet(
         },
       )
 
+      MenuSectionLabel("App & Preferences")
+
+      MenuActionTile(
+        title = "Display and Precision",
+        subtitle = "Default angle unit, decimal digits & haptics",
+        icon = Icons.Sharp.Tune,
+        testTag = "menu_item_display_precision",
+        onClick = {
+          onDismiss()
+          onNavigate(MenuDestination.DISPLAY_PRECISION)
+        },
+      )
+
+      MenuActionTile(
+        title = "Settings",
+        subtitle = "Notifications, startup mode, grapher angle & data",
+        icon = Icons.Sharp.Settings,
+        testTag = "menu_item_settings",
+        onClick = {
+          onDismiss()
+          onNavigate(MenuDestination.SETTINGS)
+        },
+      )
+
       MenuActionTile(
         title = "About Developer",
         subtitle = "Ekene Okoli & Ogochukwu Okoli • Contact",
@@ -149,17 +232,6 @@ fun MenuModalSheet(
         onClick = {
           onDismiss()
           onNavigate(MenuDestination.ABOUT_DEVELOPER)
-        },
-      )
-
-      MenuActionTile(
-        title = "Settings",
-        subtitle = "Startup mode, grapher angle & data controls",
-        icon = Icons.Sharp.Settings,
-        testTag = "menu_item_settings",
-        onClick = {
-          onDismiss()
-          onNavigate(MenuDestination.SETTINGS)
         },
       )
 
@@ -177,6 +249,17 @@ fun MenuModalSheet(
       Spacer(modifier = Modifier.height(16.dp))
     }
   }
+}
+
+@Composable
+private fun MenuSectionLabel(text: String) {
+  Text(
+    text = text.uppercase(),
+    style = MaterialTheme.typography.labelMedium,
+    fontWeight = FontWeight.Bold,
+    color = MaterialTheme.colorScheme.primary,
+    modifier = Modifier.padding(top = 6.dp, bottom = 2.dp, start = 4.dp),
+  )
 }
 
 @Composable
@@ -593,7 +676,11 @@ fun AppSettingsScreen(
   preferences: UserPreferences,
   graphAngleMode: AngleMode,
   historyCount: Int,
+  hasNotificationPermission: Boolean,
   onSetScientificMode: (Boolean) -> Unit,
+  onToggleNotifications: (Boolean) -> Unit,
+  onSendTestNotification: () -> Unit,
+  onOpenSystemNotificationSettings: () -> Unit,
   onToggleGraphAngleMode: () -> Unit,
   onClearMemory: () -> Unit,
   onClearHistory: () -> Unit,
@@ -632,6 +719,80 @@ fun AppSettingsScreen(
         .padding(horizontal = 20.dp, vertical = 16.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
+    Surface(
+      shape = RoundedCornerShape(18.dp),
+      color = MaterialTheme.colorScheme.surfaceContainerLow,
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Column(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Column(modifier = Modifier.weight(1f)) {
+            Text(
+              text = stringResource(R.string.notif_settings_title),
+              style = MaterialTheme.typography.titleMedium,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+              text = stringResource(R.string.notif_settings_subtitle),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          Switch(
+            checked = preferences.notificationsEnabled && hasNotificationPermission,
+            onCheckedChange = onToggleNotifications,
+            modifier = Modifier.testTag("settings_notifications_switch"),
+          )
+        }
+
+        if (!hasNotificationPermission) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = "System notifications are currently off.",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.error,
+              modifier = Modifier.weight(1f),
+            )
+            TextButton(
+              onClick = onOpenSystemNotificationSettings,
+              modifier = Modifier.testTag("settings_open_system_notifications_button"),
+            ) {
+              Text("Allow in OS")
+            }
+          }
+        }
+
+        OutlinedButton(
+          onClick = onSendTestNotification,
+          shape = RoundedCornerShape(12.dp),
+          modifier =
+            Modifier.fillMaxWidth()
+              .height(48.dp)
+              .testTag("settings_send_test_notification_button"),
+        ) {
+          Icon(
+            imageVector = Icons.Sharp.NotificationsActive,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(stringResource(R.string.notif_send_test))
+        }
+      }
+    }
+
     Surface(
       shape = RoundedCornerShape(18.dp),
       color = MaterialTheme.colorScheme.surfaceContainerLow,

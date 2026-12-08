@@ -3,7 +3,11 @@ package com.devekene.kalkulate.math
 enum class UnitCategory(val title: String) {
   LENGTH("Length"),
   MASS("Mass"),
+  VOLUME("Volume"),
   TEMPERATURE("Temp"),
+  PRESSURE("Pressure"),
+  FORCE("Force"),
+  POWER("Power"),
   ANGLE("Angle"),
   ENERGY("Energy"),
   SPEED("Speed"),
@@ -51,11 +55,45 @@ object UnitConverterEngine {
           ConversionUnit("oz", "Ounce", "oz", 0.028349523125),
           ConversionUnit("t", "Metric Ton", "t", 1000.0),
         ),
+      UnitCategory.VOLUME to
+        listOf(
+          ConversionUnit("l", "Liter", "L", 1.0),
+          ConversionUnit("ml", "Milliliter", "mL", 0.001),
+          ConversionUnit("m3", "Cubic Meter", "m³", 1000.0),
+          ConversionUnit("cm3", "Cubic Centimeter", "cm³", 0.001),
+          ConversionUnit("gal", "US Gallon", "gal", 3.785411784),
+          ConversionUnit("floz", "US Fluid Ounce", "fl oz", 0.02957352956),
+        ),
       UnitCategory.TEMPERATURE to
         listOf(
           ConversionUnit("c", "Celsius", "°C"),
           ConversionUnit("f", "Fahrenheit", "°F"),
           ConversionUnit("k", "Kelvin", "K"),
+        ),
+      UnitCategory.PRESSURE to
+        listOf(
+          ConversionUnit("pa", "Pascal", "Pa", 1.0),
+          ConversionUnit("kpa", "Kilopascal", "kPa", 1000.0),
+          ConversionUnit("bar", "Bar", "bar", 100_000.0),
+          ConversionUnit("atm", "Atmosphere", "atm", 101_325.0),
+          ConversionUnit("psi", "Pounds/sq in", "psi", 6894.757293),
+          ConversionUnit("mmhg", "Millimeter Hg", "mmHg", 133.3223874),
+        ),
+      UnitCategory.FORCE to
+        listOf(
+          ConversionUnit("n", "Newton", "N", 1.0),
+          ConversionUnit("kn", "Kilonewton", "kN", 1000.0),
+          ConversionUnit("lbf", "Pound-force", "lbf", 4.448221615),
+          ConversionUnit("kgf", "Kilogram-force", "kgf", 9.80665),
+          ConversionUnit("dyn", "Dyne", "dyn", 1e-5),
+        ),
+      UnitCategory.POWER to
+        listOf(
+          ConversionUnit("w", "Watt", "W", 1.0),
+          ConversionUnit("kw", "Kilowatt", "kW", 1000.0),
+          ConversionUnit("mw", "Megawatt", "MW", 1_000_000.0),
+          ConversionUnit("hp", "Horsepower (mech)", "hp", 745.699872),
+          ConversionUnit("btuh", "BTU / hour", "BTU/h", 0.29307107),
         ),
       UnitCategory.ANGLE to
         listOf(

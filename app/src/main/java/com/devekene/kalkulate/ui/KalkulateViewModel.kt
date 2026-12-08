@@ -14,6 +14,7 @@ import com.devekene.kalkulate.math.EvaluationResult
 import com.devekene.kalkulate.math.MathExpressionEvaluator
 import com.devekene.kalkulate.math.UnitCategory
 import com.devekene.kalkulate.math.UnitConverterEngine
+import com.devekene.kalkulate.notifications.CalculationNotificationHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -174,6 +175,14 @@ class KalkulateViewModel(application: Application) : AndroidViewModel(applicatio
 
   fun setHapticEnabled(enabled: Boolean) {
     viewModelScope.launch { preferencesRepository.setHapticEnabled(enabled) }
+  }
+
+  fun setNotificationsEnabled(enabled: Boolean) {
+    viewModelScope.launch { preferencesRepository.setNotificationsEnabled(enabled) }
+  }
+
+  fun sendTestNotification(): Boolean {
+    return CalculationNotificationHelper.notifyTestNotification(getApplication())
   }
 
   fun toggleSecondMode() {
@@ -428,6 +437,14 @@ class KalkulateViewModel(application: Application) : AndroidViewModel(applicatio
             expression = expr,
             result = result.formatted,
             numericValue = result.value,
+            angleMode = prefs.angleMode.shortLabel,
+          )
+        }
+        if (prefs.notificationsEnabled) {
+          CalculationNotificationHelper.notifyCalculationCompleted(
+            context = getApplication(),
+            expression = expr,
+            result = result.formatted,
             angleMode = prefs.angleMode.shortLabel,
           )
         }

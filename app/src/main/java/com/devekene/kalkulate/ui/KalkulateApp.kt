@@ -1,6 +1,12 @@
 package com.devekene.kalkulate.ui
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -56,6 +62,8 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,24 +76,34 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.devekene.kalkulate.R
+import com.devekene.kalkulate.notifications.CalculationNotificationHelper
 import com.devekene.kalkulate.ui.screens.AboutDeveloperScreen
 import com.devekene.kalkulate.ui.screens.AppSettingsScreen
+import com.devekene.kalkulate.ui.screens.BaseNProgrammerScreen
 import com.devekene.kalkulate.ui.screens.CalculatorScreen
+import com.devekene.kalkulate.ui.screens.CalculusAndEquationsScreen
+import com.devekene.kalkulate.ui.screens.ChemistryLabScreen
 import com.devekene.kalkulate.ui.screens.CommunityScreen
 import com.devekene.kalkulate.ui.screens.ConstantsBottomSheet
 import com.devekene.kalkulate.ui.screens.DisplayAndPrecisionScreen
 import com.devekene.kalkulate.ui.screens.GraphScreen
 import com.devekene.kalkulate.ui.screens.HistoryScreen
+import com.devekene.kalkulate.ui.screens.MatrixVectorComplexScreen
 import com.devekene.kalkulate.ui.screens.MenuDestination
 import com.devekene.kalkulate.ui.screens.MenuModalSheet
 import com.devekene.kalkulate.ui.screens.PeriodicTableScreen
 import com.devekene.kalkulate.ui.screens.ScienceConstantsScreen
+import com.devekene.kalkulate.ui.screens.StatisticsProbabilityScreen
 import com.devekene.kalkulate.ui.screens.SubScreenTopBar
 import com.devekene.kalkulate.ui.screens.UnitsScreen
 import kotlinx.coroutines.launch
@@ -99,11 +117,108 @@ fun KalkulateApp(
   val snackbarHostState = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
   val clipboardManager = LocalClipboardManager.current
+  val context = LocalContext.current
+  val lifecycleOwner = LocalLifecycleOwner.current
 
   var showHistorySheet by remember { mutableStateOf(false) }
   var showMenuModal by remember { mutableStateOf(false) }
   var activeMenuScreen by remember { mutableStateOf<MenuDestination?>(null) }
   var showConstantsSheet by remember { mutableStateOf(false) }
+
+  var hasNotificationPermission by
+    remember { mutableStateOf(CalculationNotificationHelper.hasNotificationPermission(context)) }
+  var sendTestAfterPermission by remember { mutableStateOf(false) }
+
+  val notificationPermissionLauncher =
+    rememberLauncherForActivityResult(
+      contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+      hasNotificationPermission =
+        granted && CalculationNotificationHelper.hasNotificationPermission(context)
+      if (hasNotificationPermission) {
+        viewModel.setNotificationsEnabled(true)
+        if (sendTestAfterPermission) {
+          sendTestAfterPermission = false
+          viewModel.sendTestNotification()
+        }
+        scope.launch {
+          snackbarHostState.currentSnackbarData?.dismiss()
+          snackbarHostState.showSnackbar(context.getString(R.string.notif_permission_granted))
+        }
+      } else {
+        sendTestAfterPermission = false
+        scope.launch {
+          snackbarHostState.currentSnackbarData?.dismiss()
+          snackbarHostState.showSnackbar(context.getString(R.string.notif_permission_denied))
+        }
+      }
+    }
+
+  DisposableEffect(lifecycleOwner, context) {
+    val observer = LifecycleEventObserver { _, event ->
+      if (event == Lifecycle.Event.ON_RESUME) {
+        hasNotificationPermission = CalculationNotificationHelper.hasNotificationPermission(context)
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(observer)
+    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+  }
+
+  LaunchedEffect(Unit) {
+    CalculationNotificationHelper.ensureChannelCreated(context)
+    if (
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        uiState.preferences.notificationsEnabled &&
+        !CalculationNotificationHelper.hasNotificationPermission(context)
+    ) {
+      notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+  }
+
+  val openSystemNotificationSettings: () -> Unit = {
+    val intent =
+      Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+    runCatching { context.startActivity(intent) }
+  }
+
+  val handleToggleNotifications: (Boolean) -> Unit = { enabled ->
+    if (!enabled) {
+      viewModel.setNotificationsEnabled(false)
+    } else {
+      hasNotificationPermission = CalculationNotificationHelper.hasNotificationPermission(context)
+      if (hasNotificationPermission) {
+        viewModel.setNotificationsEnabled(true)
+      } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        viewModel.setNotificationsEnabled(true)
+        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+      } else {
+        viewModel.setNotificationsEnabled(true)
+        openSystemNotificationSettings()
+      }
+    }
+  }
+
+  val handleSendTestNotification: () -> Unit = {
+    hasNotificationPermission = CalculationNotificationHelper.hasNotificationPermission(context)
+    if (hasNotificationPermission) {
+      viewModel.setNotificationsEnabled(true)
+      val sent = viewModel.sendTestNotification()
+      scope.launch {
+        snackbarHostState.currentSnackbarData?.dismiss()
+        snackbarHostState.showSnackbar(
+          if (sent) "Test notification sent" else context.getString(R.string.notif_permission_denied)
+        )
+      }
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      sendTestAfterPermission = true
+      notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    } else {
+      openSystemNotificationSettings()
+    }
+  }
 
   val copyWithFeedback: (String) -> Unit = { text ->
     if (text.isNotBlank()) {
@@ -163,7 +278,41 @@ fun KalkulateApp(
               .padding(innerPadding)
               .windowInsetsPadding(WindowInsets.navigationBars)
         ) {
+          val sendValueAndClose: (String) -> Unit = { value ->
+            viewModel.sendValueToCalculator(value)
+            activeMenuScreen = null
+          }
           when (currentSubScreen) {
+            MenuDestination.CALCULUS_EQUATIONS -> {
+              CalculusAndEquationsScreen(
+                onUseValue = sendValueAndClose,
+                onCopyText = copyWithFeedback,
+              )
+            }
+            MenuDestination.MATRIX_VECTOR -> {
+              MatrixVectorComplexScreen(
+                onUseValue = sendValueAndClose,
+                onCopyText = copyWithFeedback,
+              )
+            }
+            MenuDestination.STATISTICS_PROBABILITY -> {
+              StatisticsProbabilityScreen(
+                onUseValue = sendValueAndClose,
+                onCopyText = copyWithFeedback,
+              )
+            }
+            MenuDestination.CHEMISTRY_LAB -> {
+              ChemistryLabScreen(
+                onUseValue = sendValueAndClose,
+                onCopyText = copyWithFeedback,
+              )
+            }
+            MenuDestination.BASE_N_PROGRAMMER -> {
+              BaseNProgrammerScreen(
+                onUseValue = sendValueAndClose,
+                onCopyText = copyWithFeedback,
+              )
+            }
             MenuDestination.DISPLAY_PRECISION -> {
               DisplayAndPrecisionScreen(
                 preferences = uiState.preferences,
@@ -174,19 +323,13 @@ fun KalkulateApp(
             }
             MenuDestination.SCIENCE_CONSTANTS -> {
               ScienceConstantsScreen(
-                onInsertConstant = { value ->
-                  viewModel.sendValueToCalculator(value)
-                  activeMenuScreen = null
-                },
+                onInsertConstant = sendValueAndClose,
                 onCopyConstant = copyWithFeedback,
               )
             }
             MenuDestination.PERIODIC_TABLE -> {
               PeriodicTableScreen(
-                onInsertAtomicMass = { mass ->
-                  viewModel.sendValueToCalculator(mass)
-                  activeMenuScreen = null
-                },
+                onInsertAtomicMass = sendValueAndClose,
                 onCopyText = copyWithFeedback,
               )
             }
@@ -198,7 +341,11 @@ fun KalkulateApp(
                 preferences = uiState.preferences,
                 graphAngleMode = uiState.graph.graphAngleMode,
                 historyCount = uiState.history.size,
+                hasNotificationPermission = hasNotificationPermission,
                 onSetScientificMode = viewModel::setScientificMode,
+                onToggleNotifications = handleToggleNotifications,
+                onSendTestNotification = handleSendTestNotification,
+                onOpenSystemNotificationSettings = openSystemNotificationSettings,
                 onToggleGraphAngleMode = viewModel::toggleGraphAngleMode,
                 onClearMemory = viewModel::memoryClear,
                 onClearHistory = viewModel::clearAllHistory,

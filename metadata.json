@@ -1,6 +1,6 @@
 {
   "name": "Kalkulate",
-  "description": "Precision scientific calculator for all science fields with advanced trigonometry, function graphing, unit converter, Engineering/Math/Physics/Biology/Chemistry constants, periodic table, and calculation history.",
+  "description": "Precision scientific calculator for all science fields with calculus & equation solvers, matrices, 3D vectors, statistics & probability, chemistry lab, base-N/bitwise programmer tools, function graphing, unit converter, constants library, and periodic table.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

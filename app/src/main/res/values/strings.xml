@@ -19,4 +19,14 @@
     <string name="constants_title">Physical Constants</string>
     <string name="error_syntax">Syntax Error</string>
     <string name="error_math">Math Error</string>
+    <string name="notif_channel_name">Calculation Alerts</string>
+    <string name="notif_channel_desc">Instant notifications when you finish a calculation in Kalkulate.</string>
+    <string name="notif_calc_title">Calculation Complete</string>
+    <string name="notif_test_title">Kalkulate Notifications Active</string>
+    <string name="notif_test_body">You will receive an alert whenever you finish a calculation.</string>
+    <string name="notif_settings_title">Calculation Push Notifications</string>
+    <string name="notif_settings_subtitle">Push a mobile notification whenever you finish a calculation</string>
+    <string name="notif_send_test">Send Test Notification</string>
+    <string name="notif_permission_denied">Notifications are turned off. Enable them in Settings anytime.</string>
+    <string name="notif_permission_granted">Calculation notifications enabled.</string>
 </resources>
